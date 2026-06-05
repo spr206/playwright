@@ -88,3 +88,15 @@ Call log:
     - navigated to "https://washington.assetworks.hosting/fmax/screen/PO_INVOICE_RELATED_DOCS_EDIT"
 2026-04-22 07:28:36,764 - ERROR - FAILED: JCI 250459ps 53738393.pdf � left in source for retry
 ```
+
+🔎 [EXACT MATCH] Transaction: 313911 (Invoice: 36034)
+
+✅ Attached gravitc 268143ps 36034.pdf to transaction 313911
+
+🔎 [EXACT MATCH] Transaction: 313723 (Invoice: 67)
+
+✅ Attached gravitec 267696ps 36008.pdf to transaction 313723
+
+🔎 [EXACT MATCH] Transaction: 313912 (Invoice: 575333)
+
+✅ Attached hdi 269237hss 575333.pdf to transaction 313912
