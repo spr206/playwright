@@ -2,8 +2,6 @@ __pycache__/
 .git
 .ignore
 .venv
-Claude.md
 ChromeDebugProfile
-chrome_test
 *.csv
 logs
