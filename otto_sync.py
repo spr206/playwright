@@ -54,30 +54,36 @@ class OttoSync:
 
         file_name = Path(file_path).name.lower()
 
+        # Extract the match token: the text after the last space in the
+        # filename (extension stripped), lowercased. Falls back to the
+        # whole stem when there is no space in the filename.
+        stem = Path(file_path).stem.lower()
+        if " " in stem:
+            match_token = stem.rsplit(" ", 1)[-1]
+        else:
+            match_token = stem
+
         # 1. Match the file to a transaction in the CSV
         transaction_id = None
         invoice_num = None
         match_type = None
 
-        # Pass 1 — exact substring
+        # Pass 1 — exact match: the extracted token must equal the invoice
+        # number exactly. No substring/partial matching is performed here —
+        # substring matching was the source of false positives (e.g. list
+        # entry '1348' incorrectly matching token 'inv134863').
         for trans, inv in self.trans_dict.items():
-            if inv.lower() in file_name:
+            if inv.lower() == match_token:
                 transaction_id = trans
                 invoice_num = inv
                 match_type = "exact"
                 break
 
-        # Pass 2 — partial segment match (any segment of invoice number found in filename)
-        if not transaction_id:
-            best_len = 0
-            for trans, inv in self.trans_dict.items():
-                segments = [s for s in re.split(r'[^a-z0-9]', inv.lower()) if len(s) >= 4]
-                for seg in segments:
-                    if seg in file_name and len(seg) > best_len:
-                        transaction_id = trans
-                        invoice_num = inv
-                        match_type = "partial"
-                        best_len = len(seg)
+        # Pass 2 — reserved for a future, safe partial-match rule.
+        # Intentionally left inactive: no safe partial rule has been
+        # defined yet (substring matching produced false positives such as
+        # '123456' matching token '123456-001'). partial_count/logging in
+        # main.py remain in place for when a rule is added here.
 
         if not transaction_id:
             logging.warning(f"No matching invoice found in CSV for file: {file_name}")

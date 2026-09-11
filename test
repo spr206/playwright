@@ -1,0 +1,58 @@
+ C:\Users\spr206\python\playwright> cd c:\Users\spr206\python\playwright; @'
+>> from pathlib import Path
+>> 
+>> 
+>> def extract_match_token(file_path):
+>>     stem = Path(file_path).stem.lower()
+>>     if " " in stem:
+>>         return stem.rsplit(" ", 1)[-1]
+>>     return stem
+>> 
+>> 
+>> def match(file_path, trans_dict):
+>>     token = extract_match_token(file_path)
+>>     for trans, inv in trans_dict.items():
+>>         if inv.lower() == token:
+>>             return "EXACT", trans, inv
+>>     return "NO MATCH", None, None
+>> 
+>> 
+>> cases = [
+>>     ("CoName PONumber INV134863.pdf", {"T1": "1348"}),
+>>     ("CoName PONumber INV134863.pdf", {"T1": "134863"}),
+>>     ("CoName PONumber INV134863.pdf", {"T1": "inv134863"}),
+>>     ("1231348456.pdf", {"T1": "1348"}),
+>>     ("1231348456.pdf", {"T1": "1231348456"}),
+>>     ("Comp Inv 123456.pdf", {"T1": "123456"}),
+>>     ("Comp Inv 123456-001.pdf", {"T1": "123465"}),
+>>     ("Comp Inv 123456-001.pdf", {"T1": "123456-002"}),
+>>     ("Comp Inv 123456-001.pdf", {"T1": "123456-001"}),
+>>     ("Comp Inv 123456-001.pdf", {"T1": "123456"}),
+>>     ("Comp Inv 1z4568.pdf", {"T1": "4568"}),
+>>     ("Comp Inv 1z4568.pdf", {"T1": "1z4568"}),
+>>     ("safetyspc 265406ps 728095.pdf", {"T1": "728095"}),
+>>     ("INV134863.pdf", {"T1": "134863"}),
+>>     ("INV134863.pdf", {"T1": "inv134863"}),
+>> ]
+>> 
+>> for fname, tdict in cases:
+>>     result = match(fname, tdict)
+>>     inv = list(tdict.values())[0]
+>>     print(f"{fname!r:45} token={extract_match_token(fname)!r:15} list={inv!r:15} -> {result[0]}")
+>> '@ | Out-File -FilePath dryrun_match_test.py -Encoding utf8; python dryrun_match_test.py
+'CoName PONumber INV134863.pdf'               token='inv134863'     list='1348'          -> NO MATCH
+'CoName PONumber INV134863.pdf'               token='inv134863'     list='134863'        -> NO MATCH
+'CoName PONumber INV134863.pdf'               token='inv134863'     list='inv134863'     -> EXACT
+'1231348456.pdf'                              token='1231348456'    list='1348'          -> NO MATCH
+'1231348456.pdf'                              token='1231348456'    list='1231348456'    -> EXACT
+'Comp Inv 123456.pdf'                         token='123456'        list='123456'        -> EXACT
+'Comp Inv 123456-001.pdf'                     token='123456-001'    list='123465'        -> NO MATCH
+'Comp Inv 123456-001.pdf'                     token='123456-001'    list='123456-002'    -> NO MATCH
+'Comp Inv 123456-001.pdf'                     token='123456-001'    list='123456-001'    -> EXACT
+'Comp Inv 123456-001.pdf'                     token='123456-001'    list='123456'        -> NO MATCH
+'Comp Inv 1z4568.pdf'                         token='1z4568'        list='4568'          -> NO MATCH
+'Comp Inv 1z4568.pdf'                         token='1z4568'        list='1z4568'        -> EXACT
+'safetyspc 265406ps 728095.pdf'               token='728095'        list='728095'        -> EXACT
+'INV134863.pdf'                               token='inv134863'     list='134863'        -> NO MATCH
+'INV134863.pdf'                               token='inv134863'     list='inv134863'     -> EXACT
+PS C:\Users\spr206\python\playwright> cd c:\Users\spr206\python\playwright; Remove-Item dryrun_match_test.py
